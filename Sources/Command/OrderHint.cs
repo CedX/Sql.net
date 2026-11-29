@@ -50,13 +50,19 @@ public partial class OrderHintCollection(params IEnumerable<OrderHint> orderHint
 	private static partial Regex SortOrderPattern { get; }
 
 	/// <summary>
+	/// Searches for an order hint that has the specified column name, and returns the first occurrence.
+	/// </summary>
+	private static readonly Func<string, Predicate<OrderHint>> findByColumn = column =>
+		orderHint => orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase);
+
+	/// <summary>
 	/// Gets the order hint with the specified column name.
 	/// </summary>
 	/// <param name="column">The column name.</param>
 	/// <returns>The order hint with the specified column name.</returns>
 	/// <exception cref="KeyNotFoundException">The specified column name does not exist.</exception>
 	public OrderHint this[string column] =>
-		Find(orderHint => orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase)) ?? throw new KeyNotFoundException(column);
+		Find(findByColumn(column)) ?? throw new KeyNotFoundException(column);
 
 	/// <summary>
 	/// Creates a new order hint collection from the specified array of column names.
@@ -120,14 +126,14 @@ public partial class OrderHintCollection(params IEnumerable<OrderHint> orderHint
 	/// </summary>
 	/// <param name="column">The column name.</param>
 	/// <returns><see langword="true"/> if this collection contains an order hint with the specified column name, otherwise <see langword="false"/>.</returns>
-	public bool Contains(string column) => Exists(orderHint => orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase));
+	public bool Contains(string column) => Exists(findByColumn(column));
 
 	/// <summary>
 	/// Returns the index of the order hint with the specified column name.
 	/// </summary>
 	/// <param name="column">The column name.</param>
 	/// <returns>The index of the order hint with the specified column name, or <c>-1</c> if not found.</returns>
-	public int IndexOf(string column) => FindIndex(orderHint => orderHint.Column.Equals(column, StringComparison.OrdinalIgnoreCase));
+	public int IndexOf(string column) => FindIndex(findByColumn(column));
 
 	/// <summary>
 	/// Creates a new collection from the specified string.

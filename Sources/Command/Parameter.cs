@@ -113,17 +113,21 @@ public class Parameter(string name, object? value = null) {
 public class ParameterCollection(params IEnumerable<Parameter> parameters): List<Parameter>(parameters) {
 
 	/// <summary>
+	/// Searches for a parameter that has the specified name, and returns the first occurrence.
+	/// </summary>
+	private static readonly Func<string, Predicate<Parameter>> findByName = name => {
+		var normalizedName = Parameter.NormalizeName(name);
+		return parameter => parameter.Name == normalizedName;
+	};
+
+	/// <summary>
 	/// Gets the parameter with the specified name.
 	/// </summary>
 	/// <param name="name">The parameter name.</param>
 	/// <returns>The parameter with the specified name.</returns>
 	/// <exception cref="KeyNotFoundException">The specified parameter name does not exist.</exception>
-	public Parameter this[string name] {
-		get {
-			var normalizedName = Parameter.NormalizeName(name);
-			return Find(parameter => parameter.Name == normalizedName) ?? throw new KeyNotFoundException(normalizedName);
-		}
-	}
+	public Parameter this[string name] =>
+		Find(findByName(name)) ?? throw new KeyNotFoundException(name);
 
 	/// <summary>
 	/// Creates a new parameter collection from the specified array of positional parameters.
@@ -183,20 +187,14 @@ public class ParameterCollection(params IEnumerable<Parameter> parameters): List
 	/// </summary>
 	/// <param name="name">The parameter name.</param>
 	/// <returns><see langword="true"/> if this collection contains a parameter with the specified name, otherwise <see langword="false"/>.</returns>
-	public bool Contains(string name) {
-		var normalizedName = Parameter.NormalizeName(name);
-		return Exists(parameter => parameter.Name == normalizedName);
-	}
+	public bool Contains(string name) => Exists(findByName(name));
 
 	/// <summary>
 	/// Returns the index of the parameter with the specified name.
 	/// </summary>
 	/// <param name="name">The parameter name.</param>
 	/// <returns>The index of the parameter with the specified name, or <c>-1</c> if not found.</returns>
-	public int IndexOf(string name) {
-		var normalizedName = Parameter.NormalizeName(name);
-		return FindIndex(parameter => parameter.Name == normalizedName);
-	}
+	public int IndexOf(string name) => FindIndex(findByName(name));
 
 	/// <summary>
 	/// Removes the parameter with the specified name from this collection.
